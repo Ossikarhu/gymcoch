@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kuntosaliseuranta</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Kuntosaliseuranta</h1>
+  <nav id="tabs">
+    <button class="tab-btn active" data-tab="treeni">Treeni</button>
+    <button class="tab-btn" data-tab="historia">Historia</button>
+    <button class="tab-btn" data-tab="kehitys">Kehitys</button>
+    <button class="tab-btn" data-tab="pohjat">Pohjat</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- TREENI -->
+  <section id="view-treeni" class="view active">
+    <div class="card">
+      <label>Päivämäärä
+        <input type="date" id="workout-date">
+      </label>
+      <label>Aloita pohjasta (valinnainen)
+        <select id="template-select">
+          <option value="">— ei pohjaa —</option>
+        </select>
+      </label>
+    </div>
+
+    <div id="exercise-list"></div>
+
+    <div class="card">
+      <div class="add-exercise-row">
+        <input list="exercise-options" id="new-exercise-name" placeholder="Liikkeen nimi (esim. Penkkipunnerrus)">
+        <datalist id="exercise-options"></datalist>
+        <button id="add-exercise-btn" type="button">+ Lisää liike</button>
+      </div>
+    </div>
+
+    <button id="save-workout-btn" class="primary" type="button">Tallenna treeni</button>
+    <p id="save-msg" class="msg"></p>
+  </section>
+
+  <!-- HISTORIA -->
+  <section id="view-historia" class="view">
+    <div id="history-list"></div>
+  </section>
+
+  <!-- KEHITYS -->
+  <section id="view-kehitys" class="view">
+    <div class="card">
+      <label>Liike
+        <select id="progress-exercise-select"></select>
+      </label>
+    </div>
+    <div id="progress-content"></div>
+  </section>
+
+  <!-- POHJAT -->
+  <section id="view-pohjat" class="view">
+    <div class="card">
+      <label>Pohjan nimi
+        <input type="text" id="template-name" placeholder="esim. Ylävartalo A">
+      </label>
+      <label>Liikkeet
+        <div id="template-exercise-picker"></div>
+      </label>
+      <button id="save-template-btn" class="primary" type="button">Tallenna pohja</button>
+    </div>
+    <div id="template-list"></div>
+  </section>
+
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>
