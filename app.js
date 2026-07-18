@@ -1,13 +1,55 @@
+// ---------- Users / auth layer ----------
+// Lightweight, client-only "accounts" so a few people can share one device
+// without their workout data mixing. Passwords are stored in plain text in
+// localStorage - this is a casual deterrent, not real security.
+
+const USERS_KEY = "gymtracker-users-v1";
+const SESSION_KEY = "gymtracker-session-v1";
+
+function loadUsers() {
+  try {
+    return JSON.parse(localStorage.getItem(USERS_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveUsers() {
+  localStorage.setItem(USERS_KEY, JSON.stringify(users));
+}
+
+function getSession() {
+  try {
+    return JSON.parse(localStorage.getItem(SESSION_KEY));
+  } catch (e) {
+    return null;
+  }
+}
+
+function setSession(userId) {
+  localStorage.setItem(SESSION_KEY, JSON.stringify({ userId }));
+}
+
+function clearSession() {
+  localStorage.removeItem(SESSION_KEY);
+}
+
+let users = loadUsers();
+let currentUser = null;
+
 // ---------- Storage layer ----------
 // Everything reads/writes through these functions so the persistence
 // mechanism (currently localStorage) can be swapped for a real DB later
-// without touching the rest of the app.
+// without touching the rest of the app. Data is namespaced per logged-in
+// user so each person's workouts stay separate.
 
-const STORAGE_KEY = "gymtracker-data-v1";
+function dataKeyFor(userId) {
+  return `gymtracker-data-v1-${userId}`;
+}
 
-function loadData() {
+function loadData(userId) {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(dataKeyFor(userId));
     if (!raw) return { exercises: [], templates: [], workouts: [] };
     const parsed = JSON.parse(raw);
     return {
@@ -22,14 +64,14 @@ function loadData() {
 }
 
 function persist() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  localStorage.setItem(dataKeyFor(currentUser.id), JSON.stringify(db));
 }
 
 function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
-let db = loadData();
+let db = { exercises: [], templates: [], workouts: [] };
 
 // In-memory state for the workout currently being built in the "Treeni" tab.
 let currentEntries = []; // [{ exerciseId, sets: [{ weight, reps }] }]
@@ -534,6 +576,132 @@ function formatDateShort(iso) {
   return `${d}.${m}.`;
 }
 
+// ---------- Auth flow ----------
+
+let pendingLoginUser = null;
+
+function renderUserList() {
+  const container = document.getElementById("user-list");
+  if (users.length === 0) {
+    container.innerHTML =
+      '<p class="empty-state">Ei vielä käyttäjiä. Luo ensimmäinen alla olevalla lomakkeella.</p>';
+    return;
+  }
+  container.innerHTML = users
+    .map(
+      (u) =>
+        `<button type="button" class="user-select-btn" data-id="${u.id}">${escapeHtml(u.name)}</button>`
+    )
+    .join("");
+}
+
+function showAuthScreen() {
+  document.getElementById("auth-screen").style.display = "flex";
+  document.getElementById("app-content").style.display = "none";
+  document.getElementById("login-prompt").classList.remove("visible");
+  pendingLoginUser = null;
+  renderUserList();
+}
+
+function loginAs(user) {
+  currentUser = user;
+  db = loadData(user.id);
+  currentEntries = [];
+  setSession(user.id);
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("app-content").style.display = "block";
+  document.getElementById("current-user-name").textContent = user.name;
+  switchTab("treeni");
+  initTreeniTab();
+}
+
+function logout() {
+  clearSession();
+  currentUser = null;
+  db = { exercises: [], templates: [], workouts: [] };
+  currentEntries = [];
+  showAuthScreen();
+}
+
+document.getElementById("user-list").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-id]");
+  if (!btn) return;
+  pendingLoginUser = users.find((u) => u.id === btn.dataset.id);
+  if (!pendingLoginUser) return;
+  document.getElementById("login-prompt-name").textContent =
+    `Kirjaudu käyttäjänä ${pendingLoginUser.name}`;
+  document.getElementById("login-prompt").classList.add("visible");
+  const passwordInput = document.getElementById("login-password");
+  passwordInput.value = "";
+  document.getElementById("login-msg").textContent = "";
+  passwordInput.focus();
+});
+
+document.getElementById("login-cancel-btn").addEventListener("click", () => {
+  pendingLoginUser = null;
+  document.getElementById("login-prompt").classList.remove("visible");
+});
+
+function attemptLogin() {
+  if (!pendingLoginUser) return;
+  const password = document.getElementById("login-password").value;
+  const msg = document.getElementById("login-msg");
+  if (password !== pendingLoginUser.password) {
+    msg.textContent = "Väärä salasana.";
+    return;
+  }
+  const user = pendingLoginUser;
+  pendingLoginUser = null;
+  loginAs(user);
+}
+
+document.getElementById("login-submit-btn").addEventListener("click", attemptLogin);
+document.getElementById("login-password").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    e.preventDefault();
+    attemptLogin();
+  }
+});
+
+document.getElementById("create-user-btn").addEventListener("click", () => {
+  const nameInput = document.getElementById("new-user-name");
+  const passwordInput = document.getElementById("new-user-password");
+  const msg = document.getElementById("auth-msg");
+  const name = nameInput.value.trim();
+  const password = passwordInput.value;
+
+  if (!name || !password) {
+    msg.textContent = "Anna sekä nimi että salasana.";
+    return;
+  }
+  if (users.some((u) => u.name.toLowerCase() === name.toLowerCase())) {
+    msg.textContent = "Tämä nimi on jo käytössä.";
+    return;
+  }
+
+  const user = { id: uid(), name, password };
+  users.push(user);
+  saveUsers();
+  nameInput.value = "";
+  passwordInput.value = "";
+  msg.textContent = "";
+  loginAs(user);
+});
+
+document.getElementById("logout-btn").addEventListener("click", logout);
+
 // ---------- Init ----------
 
-initTreeniTab();
+function boot() {
+  const session = getSession();
+  if (session) {
+    const user = users.find((u) => u.id === session.userId);
+    if (user) {
+      loginAs(user);
+      return;
+    }
+  }
+  showAuthScreen();
+}
+
+boot();

@@ -31,6 +31,80 @@ h1 {
   margin: 0 0 1rem;
 }
 
+#app-content { display: none; }
+
+#auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.auth-card {
+  width: 100%;
+  max-width: 380px;
+}
+
+.auth-card h1 {
+  text-align: center;
+}
+
+.auth-card h2 {
+  font-size: 1rem;
+  color: var(--text-dim);
+  margin: 1rem 0 0.75rem;
+}
+
+.auth-card hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1.25rem 0;
+}
+
+#user-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.user-select-btn {
+  background: #12141a;
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 0.65rem 0.8rem;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  cursor: pointer;
+  text-align: left;
+}
+
+.user-select-btn:hover { border-color: var(--accent); }
+
+.login-prompt {
+  display: none;
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.login-prompt.visible { display: block; }
+
+.login-prompt p#login-prompt-name {
+  margin: 0 0 0.5rem;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
+#user-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  font-size: 0.9rem;
+  color: var(--text-dim);
+}
+
 #tabs {
   display: flex;
   gap: 0.25rem;

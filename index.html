@@ -7,8 +7,46 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<!-- KIRJAUTUMINEN -->
+<div id="auth-screen">
+  <div class="card auth-card">
+    <h1>Kuntosaliseuranta</h1>
+
+    <h2>Kirjaudu sisään</h2>
+    <div id="user-list"></div>
+
+    <div id="login-prompt" class="login-prompt">
+      <p id="login-prompt-name"></p>
+      <label>Salasana
+        <input type="password" id="login-password">
+      </label>
+      <button id="login-submit-btn" class="primary" type="button">Kirjaudu</button>
+      <button id="login-cancel-btn" class="secondary" type="button">Peruuta</button>
+      <p id="login-msg" class="msg"></p>
+    </div>
+
+    <hr>
+
+    <h2>Uusi käyttäjä</h2>
+    <label>Nimi
+      <input type="text" id="new-user-name">
+    </label>
+    <label>Salasana
+      <input type="password" id="new-user-password">
+    </label>
+    <button id="create-user-btn" class="primary" type="button">Luo käyttäjä</button>
+    <p id="auth-msg" class="msg"></p>
+  </div>
+</div>
+
+<div id="app-content">
 <header>
   <h1>Kuntosaliseuranta</h1>
+  <div id="user-bar">
+    <span id="current-user-name"></span>
+    <button id="logout-btn" class="secondary" type="button">Kirjaudu ulos</button>
+  </div>
   <nav id="tabs">
     <button class="tab-btn active" data-tab="treeni">Treeni</button>
     <button class="tab-btn" data-tab="historia">Historia</button>
@@ -76,6 +114,7 @@
   </section>
 
 </main>
+</div>
 
 <script src="app.js"></script>
 </body>
